@@ -1,0 +1,164 @@
+openapi: 3.1.0
+info:
+  title: API Empreenda Mais Elas
+  version: 1.0.0
+  description: API local demonstrativa para consulta e administração de negócios liderados por mulheres.
+servers:
+  - url: http://localhost:3000
+paths:
+  /health:
+    get:
+      summary: Verifica se a API está ativa
+      responses:
+        '200':
+          description: Servidor ativo
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  status:
+                    type: string
+                    const: ok
+  /api/negocios:
+    get:
+      summary: Lista negócios
+      parameters:
+        - name: categoria
+          in: query
+          required: false
+          schema:
+            type: string
+          description: Filtro parcial, sem diferenciar maiúsculas de minúsculas.
+        - name: municipio
+          in: query
+          required: false
+          schema:
+            type: string
+          description: Filtro parcial, sem diferenciar maiúsculas de minúsculas.
+      responses:
+        '200':
+          description: Lista de negócios
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/Negocio'
+    post:
+      summary: Cadastra negócio
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/NovoNegocio'
+      responses:
+        '201':
+          description: Negócio criado; Location aponta para o recurso individual.
+          headers:
+            Location:
+              schema:
+                type: string
+        '400':
+          $ref: '#/components/responses/Erro'
+        '413':
+          $ref: '#/components/responses/Erro'
+        '415':
+          $ref: '#/components/responses/Erro'
+  /api/negocios/{id}:
+    parameters:
+      - name: id
+        in: path
+        required: true
+        schema:
+          type: string
+    get:
+      summary: Consulta negócio por identificador
+      responses:
+        '200':
+          description: Negócio encontrado
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Negocio'
+        '404':
+          $ref: '#/components/responses/Erro'
+    put:
+      summary: Atualiza todos os campos editáveis do negócio
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/NovoNegocio'
+      responses:
+        '200':
+          description: Negócio atualizado
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Negocio'
+        '400':
+          $ref: '#/components/responses/Erro'
+        '404':
+          $ref: '#/components/responses/Erro'
+    delete:
+      summary: Remove negócio
+      responses:
+        '204':
+          description: Negócio removido
+        '404':
+          $ref: '#/components/responses/Erro'
+components:
+  schemas:
+    NovoNegocio:
+      type: object
+      additionalProperties: true
+      required: [nome, categoria, municipio, descricao, contato]
+      properties:
+        nome:
+          type: string
+          minLength: 1
+          maxLength: 300
+        categoria:
+          type: string
+          minLength: 1
+          maxLength: 300
+        municipio:
+          type: string
+          minLength: 1
+          maxLength: 300
+        descricao:
+          type: string
+          minLength: 1
+          maxLength: 300
+        contato:
+          type: string
+          minLength: 1
+          maxLength: 300
+    Negocio:
+      allOf:
+        - $ref: '#/components/schemas/NovoNegocio'
+        - type: object
+          required: [id]
+          properties:
+            id:
+              type: string
+    Erro:
+      type: object
+      required: [erro]
+      properties:
+        erro:
+          type: string
+        detalhes:
+          type: object
+          additionalProperties:
+            type: string
+  responses:
+    Erro:
+      description: Requisição não concluída
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/Erro'

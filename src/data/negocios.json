@@ -1,0 +1,18 @@
+[
+  {
+    "id": "negocio-demo-01",
+    "nome": "Ateliê Aurora",
+    "categoria": "Artesanato",
+    "municipio": "Juazeiro do Norte",
+    "descricao": "Peças artesanais feitas à mão para decoração e presentes.",
+    "contato": "contato@atelie-aurora.example"
+  },
+  {
+    "id": "negocio-demo-02",
+    "nome": "Sabores da Serra",
+    "categoria": "Alimentação",
+    "municipio": "Crato",
+    "descricao": "Bolos e produtos regionais preparados sob encomenda.",
+    "contato": "contato@sabores-da-serra.example"
+  }
+]

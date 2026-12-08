@@ -1,102 +1,108 @@
 # Empreenda Mais Elas
 
-O **Empreenda Mais Elas** é uma plataforma de apoio a mulheres empreendedoras.
-Este repositório contém uma versão base simples, com uma página textual e um
-processo de integração contínua configurado com GitHub Actions.
+O **Empreenda Mais Elas** é uma proposta de plataforma de apoio a mulheres empreendedoras. Este repositório reúne a página inicial do projeto e uma API RESTful demonstrativa para divulgar e administrar negócios liderados por mulheres.
 
-## Objetivo do projeto
+## API REST
 
-A proposta é reunir informação, incentivo e oportunidades para mulheres que
-desejam iniciar ou fortalecer seus negócios. A página atual é um ponto de
-partida para futuras funcionalidades, como conteúdos educativos, divulgação de
-negócios, rede de apoio e ferramentas de planejamento.
+A API usa o módulo HTTP nativo do Node.js, sem dependências externas. Ela expõe operações de consulta, cadastro, atualização e remoção de negócios. Os dados iniciais são exemplos fictícios; alterações feitas pela API ficam salvas localmente em `.data/negocios.json` e permanecem após reiniciar o servidor.
 
-## Requisitos
+### Executar localmente
 
-- Node.js 20 ou superior;
-- npm, instalado junto com o Node.js;
-- Git, para versionar e enviar as alterações ao GitHub.
+Requisitos: Node.js 20 ou superior e npm.
 
-## Como executar
-
-Instale as dependências:
+Na pasta do projeto, execute:
 
 ```bash
-npm ci
+npm run api
 ```
 
-Execute as verificações disponíveis:
+O servidor ficará disponível em `http://localhost:3000`. Para escolher outra porta, defina a variável `PORT` antes de iniciar. Pare o servidor com `Ctrl+C`.
+
+### Rotas principais
+
+| Método | Rota | Descrição | Resposta de sucesso |
+| --- | --- | --- | --- |
+| `GET` | `/api/negocios` | Lista negócios; aceita filtros `categoria` e `municipio` | `200 OK` |
+| `GET` | `/api/negocios/:id` | Consulta um negócio pelo identificador | `200 OK` |
+| `POST` | `/api/negocios` | Cadastra um negócio | `201 Created` |
+| `PUT` | `/api/negocios/:id` | Substitui os dados de um negócio | `200 OK` |
+| `DELETE` | `/api/negocios/:id` | Remove um negócio | `204 No Content` |
+| `GET` | `/health` | Verifica se o servidor está ativo | `200 OK` |
+
+A documentação completa dos recursos, campos, filtros, códigos HTTP, exemplos e contrato OpenAPI está em [docs/API.md](docs/API.md) e [docs/openapi.yaml](docs/openapi.yaml).
+
+### Exemplos de requisição e resposta
+
+Liste os negócios:
 
 ```bash
-npm run lint
-npm test
+curl http://localhost:3000/api/negocios
+```
+
+Exemplo de resposta:
+
+```json
+[
+  {
+    "id": "negocio-demo-01",
+    "nome": "Ateliê Aurora",
+    "categoria": "Artesanato",
+    "municipio": "Juazeiro do Norte",
+    "descricao": "Peças artesanais feitas à mão para decoração e presentes.",
+    "contato": "contato@atelie-aurora.example"
+  }
+]
+```
+
+Cadastre um negócio. Os cinco campos do corpo são obrigatórios:
+
+```bash
+curl -X POST http://localhost:3000/api/negocios -H "Content-Type: application/json" --data '{"nome":"Costura da Vila","categoria":"Moda","municipio":"Barbalha","descricao":"Roupas e ajustes feitos sob encomenda.","contato":"contato@costura-da-vila.example"}'
+```
+
+A API responde com `201 Created`, o objeto criado (incluindo o `id` gerado) e o cabeçalho `Location` com o endereço para consultá-lo. Use esse `id` nas operações `GET`, `PUT` e `DELETE`.
+
+Atualize um negócio enviando todos os campos novamente:
+
+```bash
+curl -X PUT http://localhost:3000/api/negocios/negocio-demo-01 -H "Content-Type: application/json" --data '{"nome":"Ateliê Aurora Criativa","categoria":"Artesanato","municipio":"Juazeiro do Norte","descricao":"Peças autorais para decoração e presentes.","contato":"contato@atelie-aurora.example"}'
+```
+
+Remova um negócio:
+
+```bash
+curl -X DELETE http://localhost:3000/api/negocios/negocio-demo-01
+```
+
+Para filtrar por categoria ou município, use parâmetros de consulta, por exemplo `GET /api/negocios?categoria=artesanato&municipio=Juazeiro`.
+
+### Como testar manualmente
+
+1. Em um terminal, execute `npm run api`.
+2. Em outro terminal, consulte `http://localhost:3000/health` e depois `http://localhost:3000/api/negocios`.
+3. Faça um `POST`, copie o `id` retornado, atualize esse registro com `PUT`, consulte com `GET /api/negocios/:id` e remova com `DELETE`.
+4. Consulte a lista novamente. A resposta deve refletir a remoção. Também é possível repetir a consulta após reiniciar o servidor para conferir a persistência local.
+
+Requisições de escrita devem usar `Content-Type: application/json`. Campos obrigatórios ausentes ou inválidos retornam `400 Bad Request`; um identificador inexistente retorna `404 Not Found`; métodos não aceitos retornam `405 Method Not Allowed`. As respostas de erro usam JSON com a chave `erro`.
+
+### Possíveis usos da nossa API
+
+Uma associação de mulheres empreendedoras do Cariri poderia usar esta API para manter um catálogo simples de negócios locais. A equipe cadastraria nome, categoria, município, descrição e contato, enquanto clientes e parceiros consultariam ou filtrariam as iniciativas para encontrar artesanato, alimentação, moda e outros serviços. Em uma etapa futura, o catálogo poderia alimentar um site ou aplicativo e apoiar feiras e redes de compra local. Os dados incluídos neste repositório são fictícios e servem apenas para demonstração.
+
+## Site
+
+Para gerar a versão estática da página inicial, execute:
+
+```bash
 npm run build
 ```
 
-O comando `npm run build` gera a pasta `dist/`, contendo a página pronta para
-ser publicada.
-
-## Publicação do build
-
-Além de validar o projeto, o workflow publica automaticamente o conteúdo de
-`dist/` no GitHub Pages quando há um `push` para a branch `main`. O endereço
-publicado aparece no resumo da execução do workflow, no ambiente
-`github-pages`.
-
-Na primeira configuração, acesse **Settings → Pages** no repositório e
-selecione **GitHub Actions** como fonte de publicação, caso essa opção ainda
-não esteja habilitada.
-
-Após o deploy, a página pública normalmente fica disponível em:
-
-`https://cariridev.github.io/projeto_integradoIV/`
+O comando gera `dist/`. O site é publicado pelo GitHub Actions em pushes para `main`, depois da configuração do GitHub Pages com **GitHub Actions** como origem.
 
 ## Integração contínua
 
-O workflow está em `.github/workflows/ci.yml`. Ele é executado em cada `push`
-para a branch `main` e em cada `pull request` direcionado para essa branch.
+O workflow está em `.github/workflows/ci.yml`. Ele instala as dependências e executa lint, testes automatizados e build em pushes para `main` e em pull requests direcionados a essa branch. Em pushes para `main`, também publica o conteúdo de `dist/` no GitHub Pages.
 
-O processo realiza as seguintes etapas:
+## Execução da página e da API
 
-1. baixa o código do repositório;
-2. configura o Node.js 20;
-3. instala as dependências com `npm ci`;
-4. executa o lint com `npm run lint`;
-5. executa os testes com `npm test`;
-6. gera o build com `npm run build`;
-7. envia o conteúdo de `dist/` para o GitHub Pages em pushes para `main`.
-
-Esse processo funciona como uma barreira de qualidade: uma alteração só é
-considerada válida quando mantém a estrutura esperada, passa pelos testes e
-consegue gerar a versão de distribuição.
-
-## O que é integração contínua?
-
-Integração contínua é uma prática de desenvolvimento em que as alterações do
-código são verificadas automaticamente assim que são enviadas para um
-repositório. A verificação pode executar testes, analisar a qualidade do código
-e confirmar se o projeto continua compilando.
-
-Em vez de descobrir um erro somente no
-final do trabalho, a pessoa estudante consegue identificar o problema logo após
-enviar o código, corrigi-lo e acompanhar sua evolução. A prática também ajuda
-na colaboração, pois reduz o risco de uma alteração quebrar o trabalho das
-outras pessoas.
-
-No Empreenda Mais Elas, a integração contínua ajuda a preservar a qualidade da
-plataforma e a confiança de suas futuras usuárias, especialmente quando novas
-funcionalidades forem adicionadas.
-
-## Evidências do entregável
-
-Para documentar a implementação, devem ser incluídas no relatório:
-
-- uma captura de `.github/workflows/ci.yml`;
-- uma captura desta seção do `README.md`;
-- uma captura da aba **Actions** com uma execução concluída com sucesso;
-- uma captura do ambiente `github-pages` com o endereço publicado;
-- opcionalmente, um GIF mostrando um `push` e a execução automática do workflow.
-
-O arquivo de workflow, o README e os scripts deste repositório são as
-evidências textuais e técnicas da configuração. A execução na aba **Actions**
-será a evidência visual após o primeiro `push` para o GitHub.
+A página estática publicada no GitHub Pages e a API são processos separados. `npm run api` executa a API localmente; o deploy atual do GitHub Pages publica somente o site estático. A API deste EP2 é uma demonstração local, com persistência em arquivo, e não possui autenticação nem hospedagem pública configurada.
