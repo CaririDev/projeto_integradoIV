@@ -106,3 +106,8 @@ O workflow está em `.github/workflows/ci.yml`. Ele instala as dependências e e
 ## Execução da página e da API
 
 A página estática publicada no GitHub Pages e a API são processos separados. `npm run api` executa a API localmente; o deploy atual do GitHub Pages publica somente o site estático. A API deste EP2 é uma demonstração local, com persistência em arquivo, e não possui autenticação nem hospedagem pública configurada.
+
+## COMPONENTE EXTENSIONISTA
+ Possíveis usos da nossa API:
+ Escrevemos a seção pensando em pessoas e organizações reais da nossa região: Dona Socorro, doceira em Lavras da Mangabeira, que vende bolos pelo WhatsApp e anota encomendas num caderno. Com um aplicativo que usa a API, ela cadastra os bolos uma vez ( POST /produtos ), muda o preço quando o açúcar sobe ( PUT /produtos/{id} ) e recebe pedidos com o total já calculado ( POST /pedidos ). A trilha inicial ( POST /trilhas ) começa por alfabetização digital e precificação. Um ponto de atendimento do SEBRAE ou uma secretaria municipal, que publica cursos, bolsas e crédito em /parcerias/ofertas e vê pelas métricas o que as empreendedoras da região procuram. Uma cooperativa ou feira de artesãs, que monta uma vitrine única com GET /produtos e GET /anuncios e a mostra no site, num totem no evento ou num bot de WhatsApp, já que a API não depende de uma interface específica. Em todos os casos, a API organiza vendas, aprendizado e oportunidades de quem empreende sozinha e com pouco tempo, sem exigir que ela entenda de tecnologia. 
+
